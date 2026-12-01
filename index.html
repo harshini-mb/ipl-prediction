@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPL Predictor AI – Match Winner Prediction</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#12141c;--mut:#6a7085;--ac:#6d5efc;--ac2:#18c7e6;--bd:#e3e6f0;--ok:#16a870;--bad:#ef5b5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d14;--card:#141826;--tx:#eef0f8;--mut:#8b91a8;--bd:#252b40;--ac:#8b7dff}}
+:root[data-theme="dark"]{--bg:#0b0d14;--card:#141826;--tx:#eef0f8;--mut:#8b91a8;--bd:#252b40;--ac:#8b7dff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.glow i{position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.25;animation:fl 14s ease-in-out infinite alternate}
+.glow i:nth-child(1){background:#f9a825;top:-120px;left:-80px}.glow i:nth-child(2){background:var(--ac);bottom:-160px;right:-100px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(70px,50px) scale(1.2)}}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:26px 18px 50px}
+.badge{display:inline-flex;gap:10px;align-items:center;font-size:12px;padding:6px 14px;border:1px solid var(--bd);border-radius:99px;background:var(--card);color:var(--mut)}
+.ball{width:14px;height:14px;border-radius:50%;background:#d32f2f;box-shadow:inset 0 0 0 2px #d32f2f,inset 0 -2px 0 #fff8;animation:bn .6s ease-in infinite alternate,sp 1s linear infinite}
+@keyframes bn{to{transform:translateY(-7px)}}@keyframes sp{to{rotate:360deg}}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.05;margin:14px 0 8px;letter-spacing:-.03em}
+h1 span{background:linear-gradient(90deg,#f9a825,var(--ac),#f9a825);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 5s linear infinite}
+@keyframes sh{to{background-position:200% 0}}
+p.sub{color:var(--mut);margin:0 0 20px;max-width:600px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.steps button{border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:12px;padding:10px 6px;font-size:13px;font-weight:600;cursor:pointer;transition:.3s;display:flex;gap:8px;align-items:center;justify-content:center}
+.steps button b{width:22px;height:22px;border-radius:50%;background:var(--bd);color:var(--tx);display:grid;place-items:center;font-size:11px;transition:.3s}
+.steps button.on{color:var(--tx);border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 20%,transparent)}
+.steps button.on b{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.prog{height:4px;border-radius:4px;background:var(--bd);margin:10px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.re{background:none;border:0;color:var(--ac);font-size:12px;cursor:pointer;padding:0;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}.steps button span{display:none}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;animation:up .7s both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+canvas{width:100%;display:block}#cv{aspect-ratio:3/2}
+h3{margin:0 0 6px;font-size:18px}.card p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 12px}
+.pn{display:none}.pn.on{display:block;animation:up .5s both}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);animation:up .5s both}
+.st{display:flex;gap:16px;font-size:12px;color:var(--mut);margin:8px 0}.st b{display:block;font-size:18px;color:var(--tx)}
+#lc{height:90px}
+code{font-size:12px;background:var(--bg);padding:8px;border-radius:8px;display:block;border:1px solid var(--bd);color:var(--tx);overflow-x:auto}
+.pred{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:800px){.pred{grid-template-columns:1fr}}
+.pred label{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:12px 0 5px}.pred label b{color:var(--tx)}
+select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.big{display:flex;justify-content:space-between;font-size:clamp(26px,5vw,38px);font-weight:700;letter-spacing:-.02em}
+#win{margin:6px 0 14px;font-size:14px;color:var(--mut)}#win b{font-size:16px}
+.dr{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin:7px 0}
+.dr div{height:6px;background:var(--bd);border-radius:6px;position:relative}.dr i{position:absolute;top:0;bottom:0;border-radius:6px;transition:all .5s}
+.note{font-size:11px;color:var(--mut);margin-top:16px;line-height:1.5}
+</style></head><body>
+<div class="glow"><i></i><i></i></div>
+<main>
+<span class="badge"><i class="ball"></i>Logistic regression · trained live in your browser</span>
+<h1>IPL Predictor <span>AI</span></h1>
+<p class="sub">See how a machine learning project turns match data into a winning-team prediction, one animated stage at a time.</p>
+<div class="steps" id="steps"></div>
+<div class="prog"><i id="pg"></i></div>
+<button class="re" id="re">↻ Replay walkthrough</button>
+<div class="grid">
+<section class="card"><canvas id="cv" width="600" height="400"></canvas></section>
+<section class="card"><h3 id="ct"></h3><p id="cp"></p>
+<div class="pn" id="p0"><div class="chips" id="chips"></div><p style="margin-top:12px">900 matches · 720 for training · 180 held back for testing</p></div>
+<div class="pn" id="p1"><div class="st"><span>Epoch<b id="ep">0</b></span><span>Loss<b id="ls">–</b></span><span>Train acc<b id="ta">–</b></span></div><canvas id="lc" width="300" height="90"></canvas></div>
+<div class="pn" id="p2"><div class="st"><span>Correct<b id="ok">0</b></span><span>Wrong<b id="no">0</b></span><span>Accuracy<b id="ac">–</b></span></div><p>A rating-only guess (always pick the stronger team) scores <b id="bs"></b> on the same matches.</p></div>
+<div class="pn" id="p3"><code>P(A wins) = 1 / (1 + e^−(w₀ + w₁·strength + w₂·form + w₃·home + w₄·toss + w₅·chase))</code><p style="margin-top:10px">Scroll down and pick any two teams to try it.</p></div>
+</section></div>
+<section class="card" style="margin-top:16px"><h3>Predict a match</h3>
+<div class="pred"><div>
+<div class="two"><div><label>Team A</label><select id="ta_"></select></div><div><label>Team B</label><select id="tb_"></select></div></div>
+<label>Venue</label><select id="ve"></select>
+<div class="two"><div><label>Toss won by</label><select id="to"></select></div><div><label>Chose to</label><select id="de"><option value="0">Bat first</option><option value="1">Field first</option></select></div></div>
+<label id="fa_l">Team A form (wins in last 5) <b id="fav">3</b></label><input type="range" id="fa" min="0" max="5" value="3">
+<label id="fb_l">Team B form (wins in last 5) <b id="fbv">3</b></label><input type="range" id="fb" min="0" max="5" value="3">
+</div><div>
+<div class="big"><span id="pa"></span><span id="pb"></span></div>
+<div id="win"></div><div class="k" style="font-size:12px;color:var(--mut)">What tilted the prediction</div><div id="dr"></div></div></div>
+<p class="note">Educational demo. Team strength ratings are illustrative and the 900 matches are synthetic, so predictions are not real IPL forecasts or betting advice.</p></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const T=[["CSK","Chennai Super Kings",7.6,"#f9cd05"],["MI","Mumbai Indians",7.4,"#1d4fbf"],["KKR","Kolkata Knight Riders",7,"#7b3fb3"],["RCB","Royal Challengers Bengaluru",6.9,"#e11d2e"],["SRH","Sunrisers Hyderabad",6.8,"#ff822a"],["GT","Gujarat Titans",6.7,"#4a6fa5"],["RR","Rajasthan Royals",6.5,"#ea1a85"],["LSG","Lucknow Super Giants",6.2,"#2bb5c4"],["DC","Delhi Capitals",6,"#38a3f5"],["PBKS","Punjab Kings",5.8,"#a61e2b"]];
+const FN=["Team strength","Recent form","Home ground","Toss won","Chasing"];
+let sd=5;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sg=z=>1/(1+Math.exp(-z));
+const feat=(a,b,h,to,ch,fa,fb)=>[T[a][2]-T[b][2],fa-fb,h,to,ch];
+const chaseOf=(tw,dec)=>tw==1?(dec?1:-1):(dec?-1:1);
+const N=900,NT=720,M=[];
+for(let i=0;i<N;i++){const a=Math.floor(rnd()*10);let b=Math.floor(rnd()*9);if(b>=a)b++;const u=rnd(),h=u<.33?1:u<.66?-1:0,to=rnd()<.5?1:-1,ch=chaseOf(to,rnd()<.6),x=feat(a,b,h,to,ch,Math.floor(rnd()*6),Math.floor(rnd()*6));
+M.push({a,b,x,y:rnd()<sg(1.2*x[0]+.3*x[1]+.35*x[2]+.15*x[3]+.15*x[4])?1:0})}
+const mu=[],sv=[];for(let j=0;j<5;j++){const c=M.slice(0,NT).map(m=>m.x[j]),m=c.reduce((p,q)=>p+q)/NT;mu.push(m);sv.push(Math.sqrt(c.reduce((p,q)=>p+(q-m)**2,0)/NT)||1)}
+const std=x=>x.map((v,j)=>(v-mu[j])/sv[j]);M.forEach(m=>m.z=std(m.x));
+const pr=(w,z)=>sg(w[0]+z.reduce((p,v,j)=>p+w[j+1]*v,0));
+let w=new Array(6).fill(0);const snaps=[],loss=[];
+for(let e=0;e<300;e++){const g=new Array(6).fill(0);let L=0;
+for(let i=0;i<NT;i++){const p=pr(w,M[i].z),er=p-M[i].y;g[0]+=er;for(let j=0;j<5;j++)g[j+1]+=er*M[i].z[j];L-=M[i].y?Math.log(p+1e-9):Math.log(1-p+1e-9)}
+for(let j=0;j<6;j++)w[j]-=.6*g[j]/NT;loss.push(L/NT);
+if(e%4==3){let c=0;for(let i=0;i<NT;i++)c+=(pr(w,M[i].z)>.5)==M[i].y;snaps.push({w:[...w],l:L/NT,a:c/NT})}}
+const okv=[];let C=0,BC=0;for(let i=NT;i<N;i++){const m=M[i],r=(pr(w,m.z)>.5)==m.y;okv.push(r);C+=r;BC+=(m.x[0]>0)==m.y}
+const ST=[["1 · Data","Every line is a past match joining two teams, coloured by the winner. For each match we record team strength, recent form, home ground, toss result and who chases."],
+["2 · Train","Logistic regression starts with zero knowledge. Each epoch it adjusts one weight per factor so its predictions get less wrong. Bars to the right help Team A, bars to the left help Team B."],
+["3 · Evaluate","Now we test on 180 matches the model never saw. Each dot is one match: green means the right winner was predicted, red means a miss."],
+["4 · Predict","The model combines the five factors into one win probability. The ball slides toward the team it favours."]];
+const cv=$("cv"),cx=cv.getContext("2d"),lc=$("lc").getContext("2d");
+$("steps").innerHTML=ST.map((s,i)=>`<button data-i="${i}"><b>${i+1}</b><span>${s[0].slice(4)}</span></button>`).join("");
+$("chips").innerHTML=FN.map((n,i)=>`<span style="animation-delay:${i*.1}s">${n}</span>`).join("");
+$("bs").textContent=Math.round(BC/180*100)+"%";
+let stage=-1,t0=0,timers=[],li=-1;
+function setStage(i){stage=i;t0=performance.now();li=-1;$("ct").textContent=ST[i][0];$("cp").textContent=ST[i][1];
+document.querySelectorAll(".steps button").forEach((b,k)=>b.classList.toggle("on",k==i));
+document.querySelectorAll(".pn").forEach((p,k)=>p.classList.toggle("on",k==i));$("pg").style.width=(i+1)*25+"%"}
+function play(){timers.forEach(clearTimeout);setStage(0);timers=[setTimeout(()=>setStage(1),5000),setTimeout(()=>setStage(2),11000),setTimeout(()=>setStage(3),17000)]}
+$("steps").onclick=e=>{const b=e.target.closest("button");if(b){timers.forEach(clearTimeout);setStage(+b.dataset.i)}};$("re").onclick=play;
+T.forEach((t,i)=>{$("ta_").add(new Option(t[1],i));$("tb_").add(new Option(t[1],i))});$("tb_").value=1;
+["Team A’s home ground","Team B’s home ground","Neutral venue"].forEach((v,i)=>$("ve").add(new Option(v,[1,-1,0][i])));
+const PO=T.map((t,i)=>{const a=i/10*6.283-1.57;return[300+215*Math.cos(a),200+140*Math.sin(a)]});
+let zz=[],A=0,B=1,target=.5,disp=.5;
+function upd(){A=+$("ta_").value;B=+$("tb_").value;if(A==B){B=(B+1)%10;$("tb_").value=B}
+$("ve").options[0].text=T[A][0]+"’s home ground";$("ve").options[1].text=T[B][0]+"’s home ground";
+$("to").innerHTML="";$("to").add(new Option(T[A][1],1));$("to").add(new Option(T[B][1],-1));
+const to=+($("to").dataset.v||1);$("to").value=to;
+const fa=+$("fa").value,fb=+$("fb").value;$("fav").textContent=fa;$("fbv").textContent=fb;
+$("fa_l").firstChild.textContent=T[A][0]+" form (wins in last 5) ";$("fb_l").firstChild.textContent=T[B][0]+" form (wins in last 5) ";
+const x=feat(A,B,+$("ve").value,to,chaseOf(to,+$("de").value),fa,fb);zz=std(x);target=pr(w,zz);
+$("dr").innerHTML=zz.map((z,j)=>{const c=w[j+1]*z,wd=Math.min(50,Math.abs(c)/1.6*50);return`<div class="dr"><span>${FN[j]}</span><div><i style="left:${c>=0?50:50-wd}%;width:${wd}%;background:${c>=0?T[A][3]:T[B][3]}"></i></div></div>`}).join("")}
+$("to").onchange=()=>{$("to").dataset.v=$("to").value;upd()};
+["ta_","tb_","ve","de","fa","fb"].forEach(i=>$(i).oninput=()=>{upd()});upd();
+const tc=(t,i)=>i==0?"#222":"#fff";
+function node(i,r,x,y,al){cx.globalAlpha=al;cx.fillStyle=T[i][3];cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();cx.fillStyle=i==0?"#222":"#fff";cx.font=`700 ${r*.5}px sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(T[i][0],x,y+1);cx.globalAlpha=1}
+function draw(t,sn){const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue("--mut").trim(),tx=cs.getPropertyValue("--tx").trim(),bd=cs.getPropertyValue("--bd").trim();
+cx.clearRect(0,0,600,400);cx.textBaseline="alphabetic";
+if(stage==0){const k=Math.min(N,Math.floor(t*190));cx.lineWidth=1;
+for(let i=0;i<k;i++){const m=M[i],p=PO[m.a],q=PO[m.b];cx.strokeStyle=T[m.y?m.a:m.b][3];cx.globalAlpha=.1;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}
+if(k>0){const m=M[k-1],p=PO[m.a],q=PO[m.b];cx.globalAlpha=1;cx.lineWidth=3;cx.strokeStyle=T[m.y?m.a:m.b][3];cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}
+cx.globalAlpha=1;T.forEach((_,i)=>node(i,24+2*Math.sin(t*3+i),PO[i][0],PO[i][1],1));
+cx.fillStyle=mut;cx.font="13px sans-serif";cx.textAlign="left";cx.fillText(k+" matches processed",16,386)}
+else if(stage==1&&sn){cx.fillStyle=mut;cx.font="13px sans-serif";cx.textAlign="center";cx.fillText("How much each factor matters (weight)",300,30);
+cx.strokeStyle=bd;cx.lineWidth=2;cx.beginPath();cx.moveTo(330,50);cx.lineTo(330,370);cx.stroke();
+FN.forEach((n,j)=>{const y=70+j*62,v=sn.w[j+1],px=Math.max(-250,Math.min(250,v*85));cx.fillStyle=tx;cx.font="600 13px sans-serif";cx.textAlign="left";cx.fillText(n,16,y+5);
+cx.fillStyle=v>=0?"#16a870":"#ef5b5b";cx.beginPath();cx.roundRect(px>=0?330:330+px,y-12,Math.abs(px)+1,24,6);cx.fill();
+cx.fillStyle=mut;cx.font="12px sans-serif";cx.textAlign=px>=0?"left":"right";cx.fillText(v.toFixed(2),px>=0?338+px:322+px,y+4)})}
+else if(stage==2){const cols=20;cx.fillStyle=mut;cx.font="13px sans-serif";cx.textAlign="center";cx.fillText("180 unseen matches",300,34);
+okv.forEach((r,i)=>{const k=Math.max(0,Math.min(1,(t-i*.02)*5)),sc=k<1?k*1.3:1,x=45+(i%cols)*27.5,y=70+Math.floor(i/cols)*34;if(k>0){cx.fillStyle=r?"#16a870":"#ef5b5b";cx.beginPath();cx.arc(x,y,10*sc,0,6.283);cx.fill()}})}
+else if(stage==3){const ax=130,bx=470,by=100,bw=480,bl=60,y=240;
+node(A,40,ax,by,1);node(B,40,bx,by,1);cx.fillStyle=tx;cx.font="600 13px sans-serif";cx.textAlign="center";cx.fillText("Team A",ax,by+66);cx.fillText("Team B",bx,by+66);
+cx.fillStyle=T[B][3];cx.beginPath();cx.roundRect(bl,y,bw,34,17);cx.fill();
+cx.save();cx.beginPath();cx.roundRect(bl,y,bw,34,17);cx.clip();cx.fillStyle=T[A][3];cx.fillRect(bl,y,bw*disp,34);cx.restore();
+const bxp=bl+bw*disp,gl=14+4*Math.sin(t*6);cx.save();cx.translate(bxp,y+17);cx.rotate(t*8);cx.shadowColor="#fff";cx.shadowBlur=gl;cx.fillStyle="#d32f2f";cx.beginPath();cx.arc(0,0,15,0,6.283);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(-10,0,13,-.9,.9);cx.stroke();cx.restore();
+cx.fillStyle=tx;cx.font="700 34px sans-serif";cx.textAlign="left";cx.fillText(Math.round(disp*100)+"%",bl,y+88);cx.textAlign="right";cx.fillText(Math.round((1-disp)*100)+"%",bl+bw,y+88);
+cx.textAlign="center";cx.fillStyle=mut;cx.font="13px sans-serif";cx.fillText("Predicted winner: "+T[disp>=.5?A:B][1],300,y+130)}}
+function drawLoss(n){lc.clearRect(0,0,300,90);lc.strokeStyle="#8b7dff";lc.lineWidth=2.5;lc.beginPath();const m=loss[0],mn=loss[299];
+for(let k=0;k<=n*4+3&&k<300;k++){const x=k/299*296+2,y=84-(loss[k]-mn)/(m-mn)*78;k?lc.lineTo(x,y):lc.moveTo(x,y)}lc.stroke()}
+function frame(now){if(stage<0){requestAnimationFrame(frame);return}const t=(now-t0)/1000;let sn=null;
+if(stage==1){const i=Math.min(snaps.length-1,Math.floor(t/.055));sn=snaps[i];if(i!=li){li=i;$("ep").textContent=(i+1)*4;$("ls").textContent=sn.l.toFixed(3);$("ta").textContent=Math.round(sn.a*100)+"%";drawLoss(i)}}
+if(stage==2){const k=Math.min(1,t/3.6);$("ok").textContent=Math.round(C*k);$("no").textContent=Math.round((180-C)*k);$("ac").textContent=Math.round(C/180*100*k)+"%"}
+disp+=(target-disp)*.1;const pa=Math.round(disp*100);
+$("pa").innerHTML=`<span style="color:${T[A][3]}">${T[A][0]} ${pa}%</span>`;$("pb").innerHTML=`<span style="color:${T[B][3]}">${100-pa}% ${T[B][0]}</span>`;
+$("win").innerHTML=`Predicted winner: <b>${T[target>=.5?A:B][1]}</b>`;
+draw(t,sn);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);play();
+</script></body></html>
